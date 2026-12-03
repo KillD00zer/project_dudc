@@ -23,13 +23,15 @@ sequenceDiagram
     participant Modal as ☁️ Modal Cloud Security Service
 
     User->>Frontend: Click "اعتماد وتوثيق الشهادة"
-    Frontend->>Backend: POST /api/confirm-issuance {token, applicant_name, center_id, coords}
+    Frontend->>Backend: POST /api/confirm-issuance {parcel, applicant_name, center, coords, ...}
     alt Token does not exist
-        Backend->>Modal: POST /generate-token-endpoint (API Key + Parcel Data)
+        Backend->>Backend: build_certificate_geojson_feature(parcel)
+        Backend->>Modal: POST /generate-token-endpoint (API Key + GeoJSON Feature)
+        Modal->>Modal: Validate GeoJSON, Encrypt Target Fields, Store in /data/dudc_certificates.geojson & SQLite
         Modal-->>Backend: 210-bit Encrypted Security Token
     end
-    Backend->>Modal: POST /confirm-issuance-endpoint (API Key + Token)
-    Modal->>Modal: Write to Central Cloud Audit Ledger
+    Backend->>Modal: POST /confirm-issuance-endpoint (API Key + Token + GeoJSON Feature)
+    Modal->>Modal: Mark is_confirmed=1 in GeoJSON DB & SQLite Audit Ledger
     Modal-->>Backend: {success: true, confirmed_at: ISO8601}
     Backend-->>Frontend: {success: true, token: "DUDC-..."}
     Frontend->>User: Display Official Green Verified Seal
@@ -42,10 +44,13 @@ sequenceDiagram
 1. **Zero Client Cryptographic Secrets:**
    - No Feistel ciphers, decryption keys, or hashing salts reside on the local workstation or within the application source code.
    - All cryptographic token synthesis is performed exclusively inside the secure Modal environment.
-2. **Endpoints:**
+2. **Endpoints & GeoJSON Database:**
    - **Generation:** `https://killd00zer--dudc-security-service-generate-token-endpoint.modal.run`
    - **Confirmation:** `https://killd00zer--dudc-security-service-confirm-issuance-endpoint.modal.run`
+   - **GeoJSON Sync / Export (Admin):** `https://killd00zer--dudc-security-service-export-geojson-endpoint.us-east.modal.run`
+   - **Admin DB Maintenance:** `https://killd00zer--dudc-security-service-admin-db-endpoint.us-east.modal.run` (`stats`, `delete_record`, `clear_all` with auto-backup)
    - **Office Key:** `DUDC_DAKAHLIA_OFFICE_SECRET_2026_KEY`
+   - **GeoJSON Payload Policy:** `build_certificate_geojson_feature()` sends RFC 7946 `Feature` (`Polygon` / `Point` + all certificate properties, boundaries, segments, vertices) without heavy `croquis_base64` / `satellite_base64` blobs. `certi_encoder` stores records in `/data/dudc_certificates.geojson` alongside `/data/dudc_audit.db`.
 3. **Audit Ledger & Issuance Lock:**
    - A certificate cannot be exported or printed as an official document without being confirmed in the central ledger.
    - Local offline generation is strictly blocked. If the internet connection is broken, the user is alerted to re-establish connectivity.

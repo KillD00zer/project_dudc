@@ -776,7 +776,7 @@ def handle_post(req_handler, path: str, body_bytes: bytes) -> bool:
                 try:
                     cid = parcel.get("district_id")
                     existing_token = SESSION_MANAGER.generate_token_for_parcel(parcel, cid, system_officer=sys_officer, survey_technician=survey_tech)
-                    confirm_cloud_issuance(existing_token)
+                    confirm_cloud_issuance(existing_token, parcel=parcel)
                 except Exception as te:
                     req_handler._send_json({"error": f"فشل إصدار كود الأمان من سيرفر Modal السحابي: {te}. لا يمكن تصدير الشهادة بدون توثيق كود الأمان رسمياً بالسجل المركزي."}, status=500)
                     return True
@@ -870,6 +870,17 @@ def handle_post(req_handler, path: str, body_bytes: bytes) -> bool:
                     req_handler._send_json({"error": "لا توجد قطعة مساحية نشطة للاعتماد"}, status=400)
                     return True
 
+            incoming_parcel = req_data.get('parcel')
+            if isinstance(incoming_parcel, dict):
+                for pfield in (
+                    'boundaries', 'segments', 'vertices', 'stated_area_m2',
+                    'calculated_area_m2', 'area_difference_m2', 'perimeter_m',
+                    'is_area_valid', 'validation_status', 'request_no',
+                    'transaction_type', 'site_status'
+                ):
+                    if pfield in incoming_parcel and incoming_parcel[pfield] is not None:
+                        parcel[pfield] = incoming_parcel[pfield]
+
             for field in ('applicant_name', 'national_id', 'receipt_no', 'village', 'address', 'order_no', 'deal_type', 'site_desc', 'survey_technician', 'system_officer'):
                 if req_data.get(field):
                     parcel[field] = req_data[field].strip()
@@ -895,7 +906,7 @@ def handle_post(req_handler, path: str, body_bytes: bytes) -> bool:
             official_token = SESSION_MANAGER.generate_token_for_parcel(parcel, cid, system_officer=sys_officer, survey_technician=survey_tech)
             parcel["security_token"] = official_token
 
-            conf_res = confirm_cloud_issuance(official_token)
+            conf_res = confirm_cloud_issuance(official_token, parcel=parcel)
             if not conf_res.get("success"):
                 raise RuntimeError(conf_res.get("error", "فشل توثيق الشهادة في السجل السحابي الرسمي"))
 

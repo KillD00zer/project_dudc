@@ -178,7 +178,8 @@ class SessionManager:
             center=int(center_id),
             date_val=now_dt,
             system_officer=officer,
-            survey_technician=technician
+            survey_technician=technician,
+            parcel=p,
         )
 
 

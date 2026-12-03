@@ -10,7 +10,12 @@ from .geo import read_survey_file, validate_and_enrich_parcel, clean_id_field, c
 from .docx_parser import parse_docx_certificate, docx_to_survey_csv
 from .croquis import generate_croquis_image
 from .satellite import generate_satellite_image
-from .security import generate_dudc_token, confirm_cloud_issuance, TRIAL_TOKEN
+from .security import (
+    generate_dudc_token,
+    confirm_cloud_issuance,
+    build_certificate_geojson_feature,
+    TRIAL_TOKEN,
+)
 from .jurisdictions import (
     resolve_center,
     get_center_name,
@@ -37,6 +42,7 @@ __all__ = [
     "generate_satellite_image",
     "generate_dudc_token",
     "confirm_cloud_issuance",
+    "build_certificate_geojson_feature",
     "TRIAL_TOKEN",
     "resolve_center",
     "get_center_name",

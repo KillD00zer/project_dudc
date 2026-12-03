@@ -23,7 +23,7 @@ Use this table to immediately identify which source files and functions need mod
 | **Modify Satellite polygon boundary overlay color/width** | `DUDC V3/core_gis/satellite.py` | `generate_satellite_image()` (ImageDraw lines) |
 | **Add a new administrative center or new governorate** | `DUDC V3/core_gis/jurisdictions/dakahlia.py` or `base.py` | `DAKAHLIA_CENTERS` & `DakahliaJurisdictionProvider` |
 | **Change Arabic normalization (diacritics, prefixes, tatweel)** | `DUDC V3/core_gis/jurisdictions/dakahlia.py` | `normalize_arabic()` |
-| **Change Modal.com cloud endpoint, API key, or timeout** | `DUDC V3/core_gis/security.py` | `CLOUD_ENDPOINT`, `generate_dudc_token()` |
+| **Change Modal.com cloud endpoint, GeoJSON payload builder, or API key** | `DUDC V3/core_gis/security.py` | `CLOUD_ENDPOINT`, `build_certificate_geojson_feature()`, `generate_dudc_token()` |
 | **Change server listening port or port failover range** | `DUDC V3/app_server.py` | `start_server()` & `kill_existing_on_port()` |
 | **Add or modify a REST API endpoint** | `DUDC V3/server/handlers.py` | `handle_get()` or `handle_post()` |
 | **Modify exported citizen folder structure or naming format** | `DUDC V3/server/handlers.py` | `handle_post()` at `/api/export-package` |
